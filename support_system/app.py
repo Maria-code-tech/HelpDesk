@@ -11,14 +11,14 @@ DB_NAME = "helpdesk.db"
 # Работа с базой данных
 
 def get_db():
-    """Создает и возвращает подключение к БД."""
+    #Создает и возвращает подключение к БД
     db = sqlite3.connect(DB_NAME)
     db.row_factory = sqlite3.Row
     return db
 
 
 def init_db():
-    """Инициализирует таблицы и проверяет структуру БД."""
+    #Инициализирует таблицы и проверяет структуру БД.
     with get_db() as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS users (
@@ -63,7 +63,7 @@ def index():
     search_query = request.args.get("q", "")
     user_id = session["user_id"]
 
-    # УЯЗВИМОСТЬ 1: SQL-инъекция через конкатенацию строк в поиске
+    # Уязвимость 1: SQL-инъекция через конкатенацию строк в поиске
     query = f"SELECT * FROM tickets WHERE user_id = {user_id} AND title LIKE '%{search_query}%'"
 
     with get_db() as db:
@@ -151,7 +151,7 @@ def logout():
 
 @app.route("/users")
 def users():
-    # УЯЗВИМОСТЬ 2: Открытый доступ к логинам и хешам паролей всех пользователей
+    # Уязвимость 2: Открытый доступ к логинам и хешам паролей всех пользователей
     with get_db() as db:
         all_users = db.execute("SELECT id, username, password FROM users").fetchall()
 
